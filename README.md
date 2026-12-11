@@ -49,7 +49,7 @@
 
 ## 🧠 Fraud Detection Rules Explained (Interview Guide)
 
-The rules engine resides in [`lib/fraud-rules/`](file:///c:/Users/harsh/OneDrive/Desktop/SecureLedger/lib/fraud-rules/) and runs synchronously before ledger settlement. Transactions with `riskScore >= 50` are quarantined as `status: "pending"`, withholding the debit until an auditor adjudicates.
+The rules engine resides in [`lib/fraud-rules/`](lib/fraud-rules/) and runs synchronously before ledger settlement. Transactions with `riskScore >= 50` are quarantined as `status: "pending"`, withholding the debit until an auditor adjudicates.
 
 ### 1. High Amount Rule (`high-amount.ts`)
 - **Objective**: Prevent catastrophic account drainage and unauthorized high-ticket withdrawals.
@@ -124,6 +124,37 @@ npm run seed
 npm run dev
 ```
 Open [http://localhost:3000](http://localhost:3000) in your browser.
+
+### 6. Run Fraud Rules Verification Suite
+```bash
+npx tsx scripts/test-rules.ts
+```
+
+---
+
+## 📁 Folder Structure
+
+```text
+secure-ledger/
+├── app/
+│   ├── admin/                      # Auditor adjudication & analytics dashboard
+│   ├── api/                        # App Router API routes (auth, account, transactions, admin)
+│   ├── dashboard/                  # User banking ledger & visual analytics
+│   ├── login/ & signup/            # Authentication pages
+│   └── page.tsx                    # Landing page
+├── components/                     # Charts, TransactionModal, TransactionTable, Navbar
+├── lib/
+│   ├── fraud-rules/                # Modular rules (high-amount, velocity, round-trip, new-recipient, odd-hours)
+│   ├── services/ledger-service.ts  # Atomic ledger settlement & audit log orchestration
+│   ├── auth.ts                     # NextAuth JWT configuration
+│   ├── db.ts                       # Cached Mongoose connection helper
+│   ├── rate-limit.ts               # API request rate limiter
+│   └── store.ts                    # Zero-config in-memory fallback store
+├── models/                         # Mongoose schemas (User, Account, Transaction, AuditLog)
+└── scripts/
+    ├── seed.ts                     # Demo data & fraud scenario seeder
+    └── test-rules.ts               # Standalone fraud screening verification suite
+```
 
 ---
 
