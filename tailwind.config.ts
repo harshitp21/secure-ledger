@@ -9,9 +9,24 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        background: "var(--background)",
-        foreground: "var(--foreground)",
-        border: "var(--border)",
+        paper: "var(--paper)",
+        "paper-2": "var(--paper-2)",
+        ink: "var(--ink)",
+        "ink-2": "var(--ink-2)",
+        line: "var(--line)",
+        accent: "var(--accent)",
+        warn: "var(--warn)",
+        danger: "var(--danger)",
+      },
+      fontFamily: {
+        sans: ["var(--font-sans)", "system-ui", "sans-serif"],
+        serif: ["var(--font-serif)", "Georgia", "serif"],
+        mono: ["var(--font-mono)", "ui-monospace", "monospace"],
+      },
+      borderRadius: {
+        sm: "2px",
+        DEFAULT: "3px",
+        md: "4px",
       },
     },
   },

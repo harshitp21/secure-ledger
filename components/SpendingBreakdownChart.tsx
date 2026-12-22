@@ -23,22 +23,21 @@ interface SpendingBreakdownProps {
 }
 
 const CATEGORY_COLORS: Record<string, string> = {
-  food: "#3b82f6", // blue
-  shopping: "#ec4899", // pink
-  transfer: "#8b5cf6", // purple
-  rent: "#f59e0b", // amber
-  utilities: "#06b6d4", // cyan
-  entertainment: "#10b981", // emerald
-  salary: "#14b8a6", // teal
-  investment: "#6366f1", // indigo
-  other: "#64748b", // slate
+  food: "#1F5F4A",
+  rent: "#14201B",
+  shopping: "#4D5B54",
+  transfer: "#A8641A",
+  utilities: "#6F8077",
+  entertainment: "#96A39B",
+  salary: "#3A725E",
+  investment: "#2B463B",
+  other: "#A32A2A",
 };
 
 export default function SpendingBreakdownChart({
   transactions,
 }: SpendingBreakdownProps) {
   const data = useMemo(() => {
-    // Only aggregate debits (expenses)
     const expenseTxns = transactions.filter((t) => t.type === "debit");
     const categoryTotals: Record<string, number> = {};
 
@@ -51,7 +50,7 @@ export default function SpendingBreakdownChart({
       .map(([category, value]) => ({
         name: category.charAt(0).toUpperCase() + category.slice(1),
         value,
-        color: CATEGORY_COLORS[category] || "#64748b",
+        color: CATEGORY_COLORS[category] || "#4D5B54",
       }))
       .sort((a, b) => b.value - a.value);
   }, [transactions]);
@@ -63,39 +62,41 @@ export default function SpendingBreakdownChart({
 
   if (data.length === 0) {
     return (
-      <div className="h-64 flex flex-col items-center justify-center text-slate-500 text-xs">
-        <p>No expense data to analyze yet.</p>
-        <p className="text-[11px] text-slate-600 mt-1">
-          Add debit transactions to see category distribution.
-        </p>
+      <div className="h-64 flex flex-col items-center justify-center text-ink-2 text-xs">
+        <p>No debit entries to summarize.</p>
       </div>
     );
   }
 
   return (
-    <div className="w-full h-72 flex flex-col justify-between">
-      <div className="flex items-center justify-between px-1 mb-2">
-        <span className="text-xs text-slate-400">Total Outflows</span>
-        <span className="text-sm font-semibold text-slate-200">
+    <div className="w-full h-80 flex flex-col justify-between">
+      <div className="flex items-center justify-between mb-2">
+        <span className="text-xs text-ink-2">Total debits shown</span>
+        <span className="text-sm font-mono tabular-nums font-semibold text-ink">
           {formatCurrency(totalSpent)}
         </span>
       </div>
 
-      <div className="h-56 w-full">
+      <div className="h-64 w-full">
         <ResponsiveContainer width="100%" height="100%">
           <PieChart>
             <Tooltip
               content={({ active, payload }) => {
                 if (active && payload && payload.length) {
                   const item = payload[0].payload;
-                  const percentage = totalSpent > 0 ? ((item.value / totalSpent) * 100).toFixed(1) : "0";
+                  const percentage =
+                    totalSpent > 0
+                      ? ((item.value / totalSpent) * 100).toFixed(1)
+                      : "0";
                   return (
-                    <div className="bg-slate-900 border border-slate-700 p-2.5 rounded-xl shadow-xl text-xs space-y-1">
-                      <p className="font-semibold text-white">{item.name}</p>
-                      <p className="text-blue-400 font-mono">
+                    <div className="bg-paper border border-line p-2.5 rounded-[3px] text-xs space-y-0.5">
+                      <p className="font-medium text-ink">{item.name}</p>
+                      <p className="text-ink font-mono tabular-nums">
                         {formatCurrency(item.value)}
                       </p>
-                      <p className="text-[10px] text-slate-400">{percentage}% of expenses</p>
+                      <p className="text-[11px] font-mono tabular-nums text-ink-2">
+                        {percentage}% of debits
+                      </p>
                     </div>
                   );
                 }
@@ -105,23 +106,28 @@ export default function SpendingBreakdownChart({
             <Pie
               data={data}
               cx="50%"
-              cy="50%"
-              innerRadius={55}
-              outerRadius={80}
-              paddingAngle={3}
+              cy="46%"
+              innerRadius={46}
+              outerRadius={70}
+              paddingAngle={2}
               dataKey="value"
             >
               {data.map((entry, index) => (
-                <Cell key={`cell-${index}`} fill={entry.color} stroke="#0f172a" strokeWidth={2} />
+                <Cell
+                  key={`cell-${index}`}
+                  fill={entry.color}
+                  stroke="#F4F6F3"
+                  strokeWidth={1.5}
+                />
               ))}
             </Pie>
             <Legend
               verticalAlign="bottom"
               height={36}
-              iconType="circle"
+              iconType="square"
               iconSize={8}
               formatter={(value) => (
-                <span className="text-[11px] text-slate-400">{value}</span>
+                <span className="text-[11px] text-ink-2">{value}</span>
               )}
             />
           </PieChart>

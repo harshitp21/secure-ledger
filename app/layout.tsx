@@ -1,15 +1,31 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import { Source_Serif_4, Public_Sans, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import SessionProvider from "@/components/SessionProvider";
 import Navbar from "@/components/Navbar";
 
-const inter = Inter({ subsets: ["latin"] });
+const sourceSerif = Source_Serif_4({
+  subsets: ["latin"],
+  weight: ["400", "600", "700"],
+  variable: "--font-serif",
+});
+
+const publicSans = Public_Sans({
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  variable: "--font-sans",
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  variable: "--font-mono",
+});
 
 export const metadata: Metadata = {
-  title: "SecureLedger — Intelligent Fintech & Fraud Detection Engine",
+  title: "SecureLedger — Account Ledger & Transaction Screening",
   description:
-    "Full-stack personal transaction tracker with a real-time rule-based fraud and anomaly detection screening layer.",
+    "Simulated personal transaction ledger with rule-based fraud screening and admin review.",
 };
 
 export default function RootLayout({
@@ -18,17 +34,20 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="dark">
-      <body className={`${inter.className} bg-slate-950 text-slate-100 min-h-screen flex flex-col antialiased selection:bg-blue-500/30 selection:text-blue-200`}>
+    <html
+      lang="en"
+      className={`${sourceSerif.variable} ${publicSans.variable} ${jetbrainsMono.variable}`}
+    >
+      <body className="bg-paper text-ink font-sans min-h-screen flex flex-col antialiased selection:bg-paper-2 selection:text-ink">
         <SessionProvider>
           <Navbar />
-          <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+          <main className="flex-1 max-w-[1100px] w-full mx-auto px-4 sm:px-6 py-8">
             {children}
           </main>
-          <footer className="border-t border-slate-900 bg-slate-950/90 py-6 text-center text-xs text-slate-500">
-            <div className="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
-              <p>SecureLedger — Institutional-grade Fraud Screening & Immutable Ledger</p>
-              <p className="text-slate-600">Built with Next.js 14, TypeScript, Mongoose & Recharts</p>
+          <footer className="border-t border-line bg-paper py-5 text-xs text-ink-2">
+            <div className="max-w-[1100px] mx-auto px-4 sm:px-6 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <p>SecureLedger — Simulated ledger and rule-based screening demo</p>
+              <p className="font-mono text-[11px]">Currency: INR (simulated)</p>
             </div>
           </footer>
         </SessionProvider>
