@@ -1,138 +1,87 @@
-# SecureLedger 🛡️
-### Intelligent Fintech Ledger & Synchronous Fraud Detection Engine
+# SecureLedger
 
+A full-stack personal transaction and expense tracker with a synchronous, rule-based fraud screening engine and an admin adjudication console, built with Next.js 14 (App Router), TypeScript, Mongoose, NextAuth.js, Tailwind CSS, and Recharts.
 
+- Live Production App: [https://secure-ledger-six.vercel.app](https://secure-ledger-six.vercel.app)
+- Login Portal: [https://secure-ledger-six.vercel.app/login](https://secure-ledger-six.vercel.app/login)
 
-> **Live Production App**: [**https://secure-ledger-six.vercel.app**](https://secure-ledger-six.vercel.app)  
-> 
-> *(One-click demo buttons are enabled on the live site — click **Harshit (Admin)** with password **`123`** to test immediately)*
+## Demo
 
-**SecureLedger** is a full-stack personal banking ledger and expense tracker built with Next.js 14 (App Router), TypeScript, and MongoDB. Unlike standard expense trackers, SecureLedger features an institutional-grade, **rule-based fraud and anomaly detection screening engine** running synchronously on every transaction. High-risk transactions are quarantined in escrow pending auditor review, while clean transactions settle immediately with race-condition-safe atomic balance updates.
+Screenshots: _Placeholder — add dashboard, transaction modal, and admin queue screenshots here._
 
----
+## Features
 
-## 🌟 Highlights & Key Architectural Decisions
+- **Authentication & Role Protection**: Email/password signup and login via NextAuth.js (`CredentialsProvider` with JWT sessions). Passwords are hashed with `bcryptjs` (12 salt rounds on `/api/auth/register`; 10 salt rounds in `scripts/seed.ts`). Signing up auto-creates a linked `Account` with a starting balance of ₹50,000 (`savings` or `current`). Middleware (`middleware.ts`) and server-side route checks (`session.user.role === "admin"`) restrict `/admin` and `/api/admin/*` to admins.
+- **Simulated Accounts & Append-Only Transaction API**: Authenticated users can view their ledger balance, available balance (ledger balance minus pending debit holds), cumulative completed inflows/outflows, and create `credit` or `debit` transactions across 9 categories (`food`, `rent`, `shopping`, `transfer`, `entertainment`, `utilities`, `salary`, `investment`, `other`). There are no `PUT`, `PATCH`, or `DELETE` endpoints for transactions.
+- **Synchronous Fraud Detection Engine (`lib/fraud-rules/`)**: Every new transaction is evaluated across 5 modular rules before settlement. Transactions with `riskScore >= 50` are marked `status: "pending"` and are not applied to `Account.balance` until an admin approves or rejects them.
+- **Admin Adjudication Console (`/admin`)**: Displays pending or resolved flagged transactions (sortable by `riskScore`, `timestamp`, or `amount`), shows the exact triggered rule reasons, charts rule trigger counts, and lets admins `approve` or `reject` pending transactions with an optional note.
+- **Compliance Audit Trail (`AuditLog`)**: Every admin `approve` or `reject` action writes a record to the `AuditLog` collection with `adminId`, `action`, `transactionId`, `note`, and `timestamp`.
+- **User Dashboard (`/dashboard`)**: Displays account summary cards, a pending-hold alert banner, Recharts visualizations (category spending donut chart and credit/debit timeline area chart), a searchable/filterable paginated transaction table, and a transaction creation modal with demo presets.
 
-1. **Modular Fraud Rules Engine (`lib/fraud-rules/`)**:
-   - Every rule is decoupled into its own module with isolated logic, parameterization, and structured return values.
-   - Evaluates risk along multiple vectors: capital drain ratio, burst velocity, round-trip structuring/layering, unknown recipient risk, and nocturnal timing.
-   - Compounds individual rule scores using a diminishing-returns model into an aggregate Risk Score (0–100) with clear human-readable reason codes.
+## Tech Stack
 
-2. **Immutable Ledger & Atomic Writes**:
-   - **Zero In-Place Mutation or Deletion**: In accordance with real banking ledger compliance, transactions cannot be edited or deleted once created. Corrections require offsetting reversal entries.
-   - **Atomic Balance Updates**: Uses conditional MongoDB queries (`findOneAndUpdate` with `$inc` and balance boundary checks) to guarantee ledger integrity and eliminate race conditions on concurrent writes.
+| Layer | Technology | Purpose |
+| :--- | :--- | :--- |
+| Framework | Next.js `14.2.15` (App Router) | Frontend pages, middleware, and serverless API routes |
+| Language | TypeScript `5.x` | End-to-end type safety |
+| UI & Styling | React `18.3.1`, Tailwind CSS `3.4.x`, `lucide-react` | Dark-mode UI components and icons |
+| Charts | Recharts `2.13.x` | Category breakdown donut, volume area chart, and admin rule-frequency bar chart |
+| Database / ODM | MongoDB / MongoDB Atlas via Mongoose `8.7.x` | Schemas, indexes, and conditional single-document balance updates (with in-memory fallback in `lib/store.ts`) |
+| Authentication | NextAuth.js `4.24.x` + `bcryptjs` | Credentials login, JWT sessions, bcrypt password hashing |
+| Validation | Zod `3.23.x` | Request payload validation on auth, transactions, and admin actions |
 
-3. **Auditor Adjudication & Compliance Audit Trail**:
-   - Dedicated `/admin` auditor console protected by server-side role validation.
-   - Auditors can approve or reject flagged transactions with compliance justification notes.
-   - Every adjudication is recorded permanently in a dedicated `AuditLog` collection.
+## Fraud Detection Rules
 
-4. **Visual Analytics with Recharts**:
-   - Interactive category expense breakdown donut chart.
-   - Time-series transaction volume and cash flow trend chart.
-   - Admin fraud vector distribution bar chart.
+Rules live in [`lib/fraud-rules/`](./lib/fraud-rules/) and are executed sequentially by `runFraudScreening` in [`lib/fraud-rules/index.ts`](./lib/fraud-rules/index.ts) against `account.balance` and up to the user's latest **50** transactions (`recentTransactions`).
 
----
+Each rule returns a `score`, `triggered` boolean, and optional `reason`. Non-zero rule scores are combined with diminishing returns:
 
-## 🛠️ Tech Stack
-
-- **Frontend & Backend**: Next.js 14+ (App Router) with server-side API routes (no separate Express server)
-- **Language**: TypeScript throughout
-- **Database**: MongoDB Atlas / MongoDB accessed via Mongoose with cached connection pooling
-- **Authentication**: NextAuth.js (Credentials Provider) with JWT sessions and bcrypt (min 10 salt rounds)
-- **Validation**: Zod for all API input boundaries
-- **Styling**: Tailwind CSS (dark mode fintech aesthetic)
-- **Charts**: Recharts
-- **Deployment**: Vercel-ready with zero local filesystem or ephemeral in-memory state reliance
-
----
-
-## 🧠 Fraud Detection Rules Explained (Interview Guide)
-
-The rules engine resides in [`lib/fraud-rules/`](lib/fraud-rules/) and runs synchronously before ledger settlement. Transactions with `riskScore >= 50` are quarantined as `status: "pending"`, withholding the debit until an auditor adjudicates.
-
-### 1. High Amount Rule (`high-amount.ts`)
-- **Objective**: Prevent catastrophic account drainage and unauthorized high-ticket withdrawals.
-- **Trigger**:
-  1. Transaction amount exceeds **80% of current available balance**, OR
-  2. Transaction amount exceeds the fixed anomaly threshold of **₹1,00,000**.
-- **Score Contribution**: +50 to +60 points.
-
-### 2. Velocity Spike Rule (`velocity.ts`)
-- **Objective**: Detect automated script attacks, card-testing loops, or unauthorized burst drains.
-- **Trigger**: More than 5 transactions attempted by the user within a rolling **10-minute window**.
-- **Score Contribution**: +55 points.
-
-### 3. Round-Trip Structuring Rule (`round-trip.ts`)
-- **Objective**: Detect money laundering structuring or layering behaviors (smurfing/round-tripping).
-- **Trigger**: A debit is immediately followed by a credit of similar value (within ±5% tolerance) within a **30-minute window**, or vice versa.
-- **Score Contribution**: +55 points.
-
-### 4. New Recipient + High Value Rule (`new-recipient.ts`)
-- **Objective**: Catch unauthorized account takeovers where funds are wired to unfamiliar beneficiary accounts.
-- **Trigger**: An outbound transfer directed to a recipient the user has **never transacted with before**, AND the amount is **≥ ₹25,000**.
-- **Score Contribution**: +55 points.
-
-### 5. Odd Hours Nocturnal Rule (`odd-hours.ts`)
-- **Objective**: Flag transactions occurring during high-risk nocturnal windows (typical of automated card drainers or compromised sessions).
-- **Trigger**: Transaction executed between **12:00 AM (00:00) and 05:00 AM (04:59)** local time.
-- **Score Contribution**: +35 points (elevated to +50 points if combined with a debit ≥ ₹15,000).
-
----
-
-## 🗄️ Database Schemas & Collections
-
-- `users`: `email` (unique index), `passwordHash`, `name`, `role` (`user` | `admin`), `createdAt`.
-- `accounts`: `userId` (ref User, index), `accountNumber` (unique), `balance`, `accountType` (`savings` | `current`), `currency` (`INR`).
-- `transactions`: `accountId` (ref Account), `userId` (ref User, compound index with timestamp), `type` (`credit` | `debit`), `amount`, `category`, `description`, `recipient`, `riskScore`, `flagReasons[]`, `status` (`completed` | `pending` | `rejected`), `timestamp` (index).
-- `auditlogs`: `adminId` (ref User), `action` (`approve` | `reject`), `transactionId` (ref Transaction), `note`, `timestamp` (index).
-
----
-
-## 🚀 Getting Started Locally
-
-### 1. Prerequisites
-- Node.js 18+ or 20+
-- MongoDB instance (MongoDB Atlas free tier or local MongoDB server)
-
-### 2. Installation
-```bash
-git clone <repository-url>
-cd SecureLedger
-npm install
+```ts
+compoundScore = compoundScore === 0
+  ? score
+  : compoundScore + (score * (100 - compoundScore)) / 100;
 ```
 
-### 3. Environment Variables
-Create a `.env.local` file in the root directory:
-```env
-MONGODB_URI=mongodb://127.0.0.1:27017/secureledger
-NEXTAUTH_SECRET=your_super_secret_jwt_key_min_32_characters
-NEXTAUTH_URL=http://localhost:3000
+The final `riskScore` is rounded and clamped to `0–100`. A transaction is flagged (`isFlagged = true`, saved as `status: "pending"`) when `riskScore >= 50`.
 
-ADMIN_EMAIL=admin@secureledger.com
-ADMIN_PASSWORD=Admin@123
-```
+1. **High Amount Rule ([`high-amount.ts`](./lib/fraud-rules/high-amount.ts))**
+   - Fixed threshold: `amount >= 100000` (₹1,00,000), evaluated for both `credit` and `debit`.
+   - Balance ratio threshold: `type === "debit" && currentBalance > 0 && amount >= currentBalance * 0.8` (>= 80% of current account balance).
+   - Scores: `+60` (`triggered: true`) if both fixed and ratio conditions match; `+55` (`triggered: true`) if only fixed threshold matches; `+50` (`triggered: true`) if only debit ratio matches; `0` otherwise.
 
-### 4. Seed the Database
-Populate the database with pre-configured demo users and realistic fraud scenarios:
-```bash
-npm run seed
-```
+2. **Velocity Spike Rule ([`velocity.ts`](./lib/fraud-rules/velocity.ts))**
+   - Counts prior transactions in `recentTransactions` within a rolling 10-minute window (`0 <= currentTime - tx.timestamp <= 10 * 60 * 1000` ms).
+   - Scores: `+55` (`triggered: true`) when `count >= 5` prior transactions in the window; `+20` (`triggered: false`, no flag reason) when `count === 4`; `0` otherwise.
 
-### 5. Run the Application
-```bash
-npm run dev
-```
-Open [http://localhost:3000](http://localhost:3000) in your browser.
+3. **Round-Trip Structuring Rule ([`round-trip.ts`](./lib/fraud-rules/round-trip.ts))**
+   - Searches `recentTransactions` for a transaction of the opposite `type` (`credit` vs `debit`) within a 30-minute window (`0 <= currentTime - tx.timestamp <= 30 * 60 * 1000` ms) whose amount is within +/-5% (`Math.abs(tx.amount - currentAmount) / currentAmount <= 0.05`, regardless of status).
+   - Scores: `+55` (`triggered: true`) when matched; `0` otherwise.
 
-### 6. Run Fraud Rules Verification Suite
-```bash
-npx tsx scripts/test-rules.ts
-```
+4. **New Recipient + High Value Rule ([`new-recipient.ts`](./lib/fraud-rules/new-recipient.ts))**
+   - Applies when `type === "debit"` and `recipient.trim()` is non-empty.
+   - Checks `recentTransactions` (latest 50) for any `completed` transaction with the same case-insensitive trimmed `recipient`.
+   - Scores: `+55` (`triggered: true`) if no prior completed match is found and `amount >= 25000`; `+20` (`triggered: false`, no flag reason) if no prior completed match is found and `amount >= 10000` (and `< 25000`); `0` otherwise.
 
----
+5. **Odd Hours Rule ([`odd-hours.ts`](./lib/fraud-rules/odd-hours.ts))**
+   - Evaluates `txDate.getHours()` using `simulatedTimestamp` if supplied, otherwise `currentTime` / `new Date()`.
+   - Triggers when `hour >= 0 && hour < 5` (`00:00` to `04:59` in the **server's local timezone** — on Vercel, serverless functions run in UTC).
+   - Scores: `+50` (`triggered: true`) if `type === "debit" && amount >= 15000`; `+35` (`triggered: true`) otherwise.
 
-## 📁 Folder Structure
+## Data Model
+
+Defined in [`models/`](./models/):
+
+- `users` ([`models/User.ts`](./models/User.ts)): `name`, `email` (unique, lowercase, indexed), `passwordHash`, `role` (`"user" | "admin"`, indexed), `createdAt`, `updatedAt`.
+- `accounts` ([`models/Account.ts`](./models/Account.ts)): `userId` (ref `User`, indexed), `accountNumber` (unique), `balance` (default `50000`, `min: 0`), `accountType` (`"savings" | "current"`), `currency` (default `"INR"`), `createdAt`, `updatedAt`.
+- `transactions` ([`models/Transaction.ts`](./models/Transaction.ts)): `accountId` (ref `Account`, indexed), `userId` (ref `User`, indexed), `type` (`"credit" | "debit"`), `amount` (`min: 1`), `category`, `description`, `recipient`, `riskScore` (`0–100`, indexed), `flagReasons` (`string[]`), `status` (`"completed" | "pending" | "rejected"`, indexed), `timestamp`, `createdAt`, `updatedAt`. Compound indexes: `{ userId: 1, timestamp: -1 }`, `{ status: 1, riskScore: -1 }`, `{ status: 1, timestamp: -1 }`.
+- `auditlogs` (`AuditLog` in [`models/AuditLog.ts`](./models/AuditLog.ts)): `adminId` (ref `User`, indexed), `action` (`"approve" | "reject"`), `transactionId` (ref `Transaction`, indexed), `note`, `timestamp` (indexed), `createdAt`, `updatedAt`.
+
+**Atomicity & Persistence Notes**:
+- The application does **not** use `mongoose.startSession()` or `withTransaction()`.
+- In MongoDB mode, debit balance updates use a conditional single-document update (`Account.findOneAndUpdate({ _id, balance: { $gte: amount } }, { $inc: { balance: -amount } })`) and credit updates use `Account.findByIdAndUpdate(id, { $inc: { balance: amount } })`, followed by separate `Transaction.create(...)` / `tx.save()` / `AuditLog.create(...)` operations.
+- When `MONGODB_URI` is missing or MongoDB cannot be reached within the 2-second timeout in [`lib/db.ts`](./lib/db.ts), [`lib/services/ledger-service.ts`](./lib/services/ledger-service.ts) falls back to the in-memory store in [`lib/store.ts`](./lib/store.ts).
+
+## Project Structure
 
 ```text
 secure-ledger/
@@ -145,85 +94,82 @@ secure-ledger/
 ├── components/                     # Charts, TransactionModal, TransactionTable, Navbar
 ├── lib/
 │   ├── fraud-rules/                # Modular rules (high-amount, velocity, round-trip, new-recipient, odd-hours)
-│   ├── services/ledger-service.ts  # Atomic ledger settlement & audit log orchestration
+│   ├── services/ledger-service.ts  # MongoDB and in-memory fallback ledger/audit service
 │   ├── auth.ts                     # NextAuth JWT configuration
 │   ├── db.ts                       # Cached Mongoose connection helper
-│   ├── rate-limit.ts               # API request rate limiter
-│   └── store.ts                    # Zero-config in-memory fallback store
+│   ├── rate-limit.ts               # In-memory registration rate limiter
+│   └── store.ts                    # In-memory fallback store with pre-seeded demo data
 ├── models/                         # Mongoose schemas (User, Account, Transaction, AuditLog)
 └── scripts/
-    ├── seed.ts                     # Demo data & fraud scenario seeder
-    └── test-rules.ts               # Standalone fraud screening verification suite
+    ├── seed.ts                     # MongoDB demo data seeder
+    └── test-rules.ts               # Standalone fraud rules unit test suite
 ```
 
----
+## Setup & Running Locally
 
-## 🔑 Demo Accounts Reference
+### 1. Install Dependencies
 
-| Role | Email | Password | Scenario / Characteristics |
-| :--- | :--- | :--- | :--- |
-| **Auditor Admin** | `admin@secureledger.com` | `Admin@123` | Access to `/admin` queue, rule distribution chart, approve/reject actions, and audit trail. |
-| **Demo User 1** | `rahul@example.com` | `User@123` | **High Amount Anomaly**: Pre-seeded with a ₹1,25,000 luxury purchase held pending review. |
-| **Demo User 2** | `priya@example.com` | `User@123` | **Round-Trip Structuring**: Pre-seeded with a ₹47,900 return closely mirroring an earlier ₹48,000 debit. |
-| **Demo User 3** | `arjun@example.com` | `User@123` | **New Recipient + 3 AM Nocturnal**: Flagged for a ₹45,000 transfer to an unknown overseas escrow at 02:45 AM. |
-| **Demo User 4** | `sneha@example.com` | `User@123` | **Velocity Spike**: 5 rapid micro-transactions followed by a 6th transaction flagged by the burst limit. |
+```bash
+git clone https://github.com/harshitp21/secure-ledger.git
+cd secure-ledger
+npm install
+```
 
-*You can also click any of the one-click demo login buttons on the `/login` page.*
+### 2. Configure Environment Variables
 
----
+Copy [`.env.example`](./.env.example) to `.env.local`:
 
-## ☁️ MongoDB Atlas Free Tier Setup Guide
+```env
+MONGODB_URI=mongodb://127.0.0.1:27017/secureledger
+NEXTAUTH_SECRET=secureledger_development_super_secret_jwt_key_2026_x89!
+NEXTAUTH_URL=http://localhost:3000
 
-If deploying or using MongoDB Atlas:
-1. Go to [MongoDB Atlas](https://www.mongodb.com/cloud/atlas) and create a free account.
-2. Build a **Shared M0 Cluster** (free tier).
-3. Under **Security → Database Access**:
-   - Click **Add New Database User**.
-   - Select **Password Authentication**.
-   - Create a username (e.g. `secureledger_admin`) and secure password.
-   - Assign `readWriteAnyDatabase` privileges.
-4. Under **Security → Network Access**:
-   - Click **Add IP Address**.
-   - Choose **Allow Access from Anywhere** (`0.0.0.0/0`) so Vercel's serverless functions can connect.
-5. Under **Database → Clusters**:
-   - Click **Connect** → **Drivers** (Node.js).
-   - Copy the connection string:
-     ```
-     mongodb+srv://<username>:<password>@cluster0.xxxxx.mongodb.net/secureledger?retryWrites=true&w=majority
-     ```
-   - Replace `<password>` with your database user password and update `MONGODB_URI` in `.env.local` and in Vercel.
+ADMIN_EMAIL=harshit@secureledger.com
+ADMIN_PASSWORD=123
+```
 
----
+- If you have a local MongoDB instance or MongoDB Atlas cluster, set `MONGODB_URI` and run the seed script below.
+- If `MONGODB_URI` is omitted or unreachable, the app runs using the built-in pre-seeded in-memory store (`lib/store.ts`).
 
-## 🚢 Vercel Deployment Instructions
+### 3. Seed MongoDB (when using MongoDB)
 
-1. **Push to GitHub**:
-   ```bash
-   git init
-   git add .
-   git commit -m "Initial commit of SecureLedger"
-   git remote add origin https://github.com/<your-username>/secure-ledger.git
-   git push -u origin main
-   ```
-2. **Import to Vercel**:
-   - Go to [vercel.com](https://vercel.com) and click **Add New → Project**.
-   - Select your GitHub repository.
-   - Framework preset will automatically detect **Next.js**.
-3. **Configure Environment Variables**:
-   In the Vercel project configuration, add:
-   - `MONGODB_URI`: Your MongoDB Atlas URI.
-   - `NEXTAUTH_SECRET`: A generated 32+ character random string.
-   - `NEXTAUTH_URL`: Your Vercel deployment URL (e.g., `https://secure-ledger.vercel.app`).
-   - `ADMIN_EMAIL`: `admin@secureledger.com`
-   - `ADMIN_PASSWORD`: Your chosen admin password.
-4. **Deploy**:
-   - Click **Deploy**. Vercel will build and launch the serverless application.
-   - Once deployed, run the seed script pointing to your Atlas URI (`MONGODB_URI="mongodb+srv://..." npm run seed`).
+```bash
+npm run seed
+```
 
----
+### 4. Run the Development Server & Rule Tests
 
-## 🔮 Future Extensions
+```bash
+# Run fraud rules unit tests
+npx tsx scripts/test-rules.ts
 
-- **Machine Learning Integration**: Complement the rule-based engine with an unsupervised anomaly detection model (e.g., Isolation Forest or Autoencoders trained on behavioral spending fingerprints).
-- **Real-Time Webhooks & Push Alerts**: Integrate WebSockets/Pusher to instantly alert users when a transaction is quarantined.
-- **Biometric 2FA Step-Up Authentication**: Allow users to self-clear low-to-medium risk flags by completing a WebAuthn passkey step-up challenge.
+# Start Next.js dev server
+npm run dev
+```
+
+Open [http://localhost:3000](http://localhost:3000).
+
+## Demo Accounts
+
+Demo logins are for local and demo use only.
+
+| Name | Email | Password | Role | Source & Pre-Seeded Scenario |
+| :--- | :--- | :--- | :--- | :--- |
+| Harshit | `harshit@secureledger.com` | `123` | `admin` | `scripts/seed.ts` (uses `ADMIN_EMAIL` / `ADMIN_PASSWORD` if set) and `lib/store.ts` |
+| Harshit (Admin) | `admin@secureledger.com` | `123` | `admin` | `lib/store.ts` (in-memory fallback alias only; not created by `scripts/seed.ts`) |
+| Rahul Sharma | `rahul@example.com` | `User@123` | `user` | `scripts/seed.ts` & `lib/store.ts` — High Amount pending debit (₹1,25,000) |
+| Priya Patel | `priya@example.com` | `User@123` | `user` | `scripts/seed.ts` & `lib/store.ts` — Round-Trip pending credit (₹47,900 after ₹48,000 debit) |
+| Arjun Verma | `arjun@example.com` | `User@123` | `user` | `scripts/seed.ts` & `lib/store.ts` — New Recipient + Odd Hours pending debit (₹45,000) |
+| Sneha Kapoor | `sneha@example.com` | `User@123` | `user` | `scripts/seed.ts` & `lib/store.ts` — Velocity Spike (5 rapid debits + 6th pending ₹8,500 debit) |
+
+## Limitations and Known Tradeoffs
+
+- **Non-durable in-memory fallback on serverless**: If `MONGODB_URI` is not configured or MongoDB is unreachable, `lib/services/ledger-service.ts` uses an in-memory store (`global.__secureLedgerStore` in `lib/store.ts`). On Vercel serverless functions, this state is per-instance and ephemeral: new signups, transactions, balance updates, and audit logs will not persist across cold starts or separate function instances.
+- **In-memory rate limiting**: Registration rate limiting (`lib/rate-limit.ts` on `POST /api/auth/register`, 10 requests per 60s per `x-forwarded-for` IP) uses a process-local `Map`, which does not coordinate across serverless instances. NextAuth credential login (`/api/auth/[...nextauth]`) is not rate-limited.
+- **Odd Hours timezone behavior**: `evaluateOddHoursRule` calls `txDate.getHours()`, which reads the server runtime's local timezone rather than the user's browser timezone. On Vercel, server time is UTC, so `00:00–04:59` evaluates against UTC unless `simulatedTimestamp` is explicitly passed.
+- **Single-document atomicity only**: No `mongoose.startSession()` or `withTransaction()` multi-document transaction is used. Only debit balance decrements are guarded by conditional `findOneAndUpdate`; creating `Transaction` and `AuditLog` documents happens in separate writes.
+- **Single currency**: All accounts, thresholds, and UI formatters assume `INR` (`₹`).
+- **No real payments**: All accounts, balances, and transfers are simulated with no payment gateway, banking rail, or webhook integration.
+- **No reversals or offsetting entries**: There is no endpoint or UI action to reverse or offset a completed transaction. Transactions have no edit or delete endpoints, while pending flagged transactions transition to `completed` or `rejected` upon admin adjudication.
+- **50-transaction screening window**: `processTransaction` queries only the user's latest 50 transactions when evaluating velocity, round-trip, and new-recipient history.
+- **Auth validation & fallback defaults**: Registration requires a minimum 3-character password (`app/api/auth/register/route.ts`), login requires at least 1 character (`lib/auth.ts`), and `next.config.mjs` / `lib/auth.ts` provide development fallback values if environment variables are unset.
