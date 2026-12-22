@@ -1,16 +1,16 @@
 import type { Metadata } from "next";
-import { Source_Serif_4, Public_Sans, JetBrains_Mono } from "next/font/google";
+import { Fraunces, Hanken_Grotesk, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import SessionProvider from "@/components/SessionProvider";
 import Navbar from "@/components/Navbar";
 
-const sourceSerif = Source_Serif_4({
+const fraunces = Fraunces({
   subsets: ["latin"],
-  weight: ["400", "600", "700"],
+  weight: "500",
   variable: "--font-serif",
 });
 
-const publicSans = Public_Sans({
+const hankenGrotesk = Hanken_Grotesk({
   subsets: ["latin"],
   weight: ["400", "500", "600"],
   variable: "--font-sans",
@@ -18,14 +18,14 @@ const publicSans = Public_Sans({
 
 const jetbrainsMono = JetBrains_Mono({
   subsets: ["latin"],
-  weight: ["400", "500", "600"],
+  weight: ["400", "500"],
   variable: "--font-mono",
 });
 
 export const metadata: Metadata = {
   title: "SecureLedger — Account Ledger & Transaction Screening",
   description:
-    "Simulated personal transaction ledger with rule-based fraud screening and admin review.",
+    "Simulated personal transaction ledger with rule\u2011based fraud screening and admin review.",
 };
 
 export default function RootLayout({
@@ -36,18 +36,22 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${sourceSerif.variable} ${publicSans.variable} ${jetbrainsMono.variable}`}
+      className={`${fraunces.variable} ${hankenGrotesk.variable} ${jetbrainsMono.variable}`}
     >
-      <body className="bg-paper text-ink font-sans min-h-screen flex flex-col antialiased selection:bg-paper-2 selection:text-ink">
+      <body className="bg-bg text-text font-sans min-h-screen flex flex-col antialiased">
         <SessionProvider>
           <Navbar />
-          <main className="flex-1 max-w-[1100px] w-full mx-auto px-4 sm:px-6 py-8">
+          <main className="flex-1 w-full max-w-[1100px] mx-auto px-4 sm:px-6 py-8">
             {children}
           </main>
-          <footer className="border-t border-line bg-paper py-5 text-xs text-ink-2">
+          <footer className="border-t border-line bg-bg py-5 text-xs">
             <div className="max-w-[1100px] mx-auto px-4 sm:px-6 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-              <p>SecureLedger — Simulated ledger and rule-based screening demo</p>
-              <p className="font-mono text-[11px]">Currency: INR (simulated)</p>
+              <p className="text-text-2">
+                SecureLedger — Simulated ledger and rule&#8209;based screening
+              </p>
+              <p className="font-mono tabular-nums text-[11px] text-text-3">
+                INR LEDGER · DEMO ENVIRONMENT
+              </p>
             </div>
           </footer>
         </SessionProvider>

@@ -99,31 +99,34 @@ export default function TransactionModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink/40">
-      <div className="relative w-full max-w-lg bg-paper border border-line rounded-[3px] p-4 sm:p-6 max-h-[90vh] flex flex-col">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-bg/80">
+      <div className="relative w-full max-w-lg bg-surface border border-line border-t-2 border-t-accent rounded-[3px] p-4 sm:p-6 max-h-[90vh] flex flex-col">
         {/* Modal Header */}
-        <div className="flex items-center justify-between pb-3 border-b border-line">
-          <h3 className="font-serif text-base font-semibold text-ink">
-            Record transaction
-          </h3>
-          <button
-            type="button"
-            onClick={onClose}
-            className="text-xs text-ink-2 hover:text-ink underline underline-offset-2"
-          >
-            Close
-          </button>
+        <div className="space-y-2">
+          <div className="flex items-center justify-between">
+            <h3 className="font-serif font-medium text-base text-text">
+              Record transaction
+            </h3>
+            <button
+              type="button"
+              onClick={onClose}
+              className="text-xs text-accent hover:underline underline-offset-2"
+            >
+              Close
+            </button>
+          </div>
+          <div className="double-rule" />
         </div>
 
         {/* Modal Body */}
         <div className="overflow-y-auto flex-1 py-4 space-y-4 pr-1">
           {/* Fraud Presets */}
-          <div className="p-3 rounded-[3px] bg-paper-2/60 border border-line space-y-2">
-            <div className="flex items-center justify-between text-[11px] text-ink-2">
-              <span className="font-medium text-ink uppercase tracking-wider">
-                Rule screening presets
+          <div className="p-3 rounded-[3px] bg-surface-2 border border-line space-y-2">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-text-2">
+              <span className="font-medium text-text uppercase tracking-[0.06em]">
+                Fraud presets
               </span>
-              <span>Click to populate form</span>
+              <span>Select to populate form</span>
             </div>
             <div className="flex flex-wrap gap-1.5 text-xs">
               <button
@@ -137,7 +140,7 @@ export default function TransactionModal({
                     recipient: "Supermarket",
                   })
                 }
-                className="px-2.5 py-1 rounded-[3px] border border-line bg-paper hover:bg-paper-2 text-ink text-xs transition-colors"
+                className="px-2.5 py-1 rounded-[3px] border border-line bg-surface hover:bg-bg text-text text-xs transition-colors"
               >
                 Normal grocery (₹1,450)
               </button>
@@ -153,7 +156,7 @@ export default function TransactionModal({
                     recipient: "Tanishq Gems",
                   })
                 }
-                className="px-2.5 py-1 rounded-[3px] border border-line bg-paper hover:bg-paper-2 text-ink text-xs transition-colors"
+                className="px-2.5 py-1 rounded-[3px] border border-line bg-surface hover:bg-bg text-text text-xs transition-colors"
               >
                 High amount (₹1,20,000)
               </button>
@@ -169,7 +172,7 @@ export default function TransactionModal({
                     recipient: "Global Crypto Exchange LLC",
                   })
                 }
-                className="px-2.5 py-1 rounded-[3px] border border-line bg-paper hover:bg-paper-2 text-ink text-xs transition-colors"
+                className="px-2.5 py-1 rounded-[3px] border border-line bg-surface hover:bg-bg text-text text-xs transition-colors"
               >
                 New recipient (₹38,000)
               </button>
@@ -186,7 +189,7 @@ export default function TransactionModal({
                     oddHours: true,
                   })
                 }
-                className="px-2.5 py-1 rounded-[3px] border border-line bg-paper hover:bg-paper-2 text-ink text-xs transition-colors"
+                className="px-2.5 py-1 rounded-[3px] border border-line bg-surface hover:bg-bg text-text text-xs transition-colors"
               >
                 Odd hours 03:15 AM (₹28,000)
               </button>
@@ -196,7 +199,7 @@ export default function TransactionModal({
           {error && (
             <div
               role="alert"
-              className="p-3 rounded-[3px] border border-danger bg-paper text-danger text-xs"
+              className="p-3 rounded-[3px] border border-danger bg-surface-2 text-danger text-xs"
             >
               {error}
             </div>
@@ -204,32 +207,32 @@ export default function TransactionModal({
 
           {evaluationResult && (
             <div
-              className={`p-4 rounded-[3px] border space-y-3 bg-paper-2/40 ${
-                evaluationResult.isFlagged ? "border-warn" : "border-accent"
+              className={`p-4 rounded-[3px] border space-y-3 bg-bg ${
+                evaluationResult.isFlagged ? "border-accent" : "border-ok"
               }`}
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span
-                  className={`font-semibold text-sm ${
-                    evaluationResult.isFlagged ? "text-warn" : "text-accent"
+                  className={`px-2 py-0.5 rounded-[2px] border font-mono text-[10px] uppercase tracking-[0.06em] font-medium ${
+                    evaluationResult.isFlagged
+                      ? "border-accent text-accent"
+                      : "border-ok text-ok"
                   }`}
                 >
-                  {evaluationResult.isFlagged
-                    ? "Held for review (pending)"
-                    : "Transaction completed"}
+                  {evaluationResult.isFlagged ? "HELD FOR REVIEW" : "SETTLED"}
                 </span>
-                <span className="text-xs font-mono tabular-nums text-ink font-semibold">
+                <span className="text-xs font-mono tabular-nums text-text font-medium">
                   Risk score: {evaluationResult.riskScore} / 100
                 </span>
               </div>
 
-              <p className="text-xs text-ink-2 leading-relaxed">
+              <p className="text-xs text-text-2 leading-relaxed">
                 {evaluationResult.message}
               </p>
 
               {evaluationResult.flagReasons?.length > 0 && (
                 <div className="space-y-1.5 pt-2 border-t border-line">
-                  <span className="text-[11px] font-medium text-ink uppercase tracking-wider">
+                  <span className="text-[11px] font-medium text-text-3 uppercase tracking-[0.06em]">
                     Triggered rules
                   </span>
                   <ul className="space-y-1">
@@ -237,7 +240,7 @@ export default function TransactionModal({
                       (reason: string, i: number) => (
                         <li
                           key={i}
-                          className="text-xs text-ink bg-paper p-2 rounded-[3px] border border-line"
+                          className="text-xs text-text bg-surface p-2 rounded-[2px] border border-line"
                         >
                           {reason}
                         </li>
@@ -250,7 +253,7 @@ export default function TransactionModal({
               <button
                 type="button"
                 onClick={onClose}
-                className="w-full py-2 rounded-[3px] border border-line bg-paper hover:bg-paper-2 text-xs font-medium text-ink transition-colors"
+                className="w-full py-2 rounded-[3px] border border-line bg-surface hover:bg-surface-2 text-xs font-medium text-text transition-colors"
               >
                 Close
               </button>
@@ -265,8 +268,8 @@ export default function TransactionModal({
                   onClick={() => setType("debit")}
                   className={`py-2 text-xs font-medium rounded-[3px] border transition-colors ${
                     type === "debit"
-                      ? "border-accent bg-paper-2 text-ink"
-                      : "border-line bg-paper text-ink-2 hover:text-ink"
+                      ? "border-accent bg-surface-2 text-text"
+                      : "border-line bg-bg text-text-2 hover:text-text"
                   }`}
                 >
                   Debit (Expense / Transfer)
@@ -276,8 +279,8 @@ export default function TransactionModal({
                   onClick={() => setType("credit")}
                   className={`py-2 text-xs font-medium rounded-[3px] border transition-colors ${
                     type === "credit"
-                      ? "border-accent bg-paper-2 text-ink"
-                      : "border-line bg-paper text-ink-2 hover:text-ink"
+                      ? "border-accent bg-surface-2 text-text"
+                      : "border-line bg-bg text-text-2 hover:text-text"
                   }`}
                 >
                   Credit (Income / Deposit)
@@ -288,7 +291,7 @@ export default function TransactionModal({
                 <div>
                   <label
                     htmlFor="tx-amount"
-                    className="block text-xs font-medium text-ink mb-1"
+                    className="block text-[11px] uppercase tracking-[0.06em] font-medium text-text-3 mb-1.5"
                   >
                     Amount (₹)
                   </label>
@@ -301,10 +304,10 @@ export default function TransactionModal({
                     value={amount}
                     onChange={(e) => setAmount(e.target.value)}
                     placeholder="e.g. 2500"
-                    className="w-full border border-line bg-paper rounded-[3px] px-3 py-2 text-sm font-mono tabular-nums text-ink placeholder:text-ink-2/60 focus:outline-none focus:border-accent"
+                    className="w-full border border-line bg-surface-2 rounded-[3px] px-3 py-2 text-sm font-mono tabular-nums text-text placeholder:text-text-2/70 focus:outline-none"
                   />
                   {type === "debit" && (
-                    <span className="text-[11px] font-mono tabular-nums text-ink-2 mt-1 block">
+                    <span className="text-[11px] font-mono tabular-nums text-text-3 mt-1 block">
                       Balance: {formatCurrency(currentBalance)}
                     </span>
                   )}
@@ -313,7 +316,7 @@ export default function TransactionModal({
                 <div>
                   <label
                     htmlFor="tx-category"
-                    className="block text-xs font-medium text-ink mb-1"
+                    className="block text-[11px] uppercase tracking-[0.06em] font-medium text-text-3 mb-1.5"
                   >
                     Category
                   </label>
@@ -321,7 +324,7 @@ export default function TransactionModal({
                     id="tx-category"
                     value={category}
                     onChange={(e) => setCategory(e.target.value)}
-                    className="w-full border border-line bg-paper rounded-[3px] px-3 py-2 text-sm text-ink focus:outline-none focus:border-accent"
+                    className="w-full border border-line bg-surface-2 rounded-[3px] px-3 py-2 text-sm text-text focus:outline-none"
                   >
                     <option value="food">Food & Dining</option>
                     <option value="shopping">Shopping</option>
@@ -339,7 +342,7 @@ export default function TransactionModal({
               <div>
                 <label
                   htmlFor="tx-recipient"
-                  className="block text-xs font-medium text-ink mb-1"
+                  className="block text-[11px] uppercase tracking-[0.06em] font-medium text-text-3 mb-1.5"
                 >
                   Recipient / Merchant (Optional)
                 </label>
@@ -349,14 +352,14 @@ export default function TransactionModal({
                   value={recipient}
                   onChange={(e) => setRecipient(e.target.value)}
                   placeholder="e.g. Amazon, Landlord, CryptoNova LLC"
-                  className="w-full border border-line bg-paper rounded-[3px] px-3 py-2 text-sm text-ink placeholder:text-ink-2/60 focus:outline-none focus:border-accent"
+                  className="w-full border border-line bg-surface-2 rounded-[3px] px-3 py-2 text-sm text-text placeholder:text-text-2/70 focus:outline-none"
                 />
               </div>
 
               <div>
                 <label
                   htmlFor="tx-description"
-                  className="block text-xs font-medium text-ink mb-1"
+                  className="block text-[11px] uppercase tracking-[0.06em] font-medium text-text-3 mb-1.5"
                 >
                   Description
                 </label>
@@ -367,7 +370,7 @@ export default function TransactionModal({
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder="e.g. Grocery restock at Nature's Basket"
-                  className="w-full border border-line bg-paper rounded-[3px] px-3 py-2 text-sm text-ink placeholder:text-ink-2/60 focus:outline-none focus:border-accent"
+                  className="w-full border border-line bg-surface-2 rounded-[3px] px-3 py-2 text-sm text-text placeholder:text-text-2/70 focus:outline-none"
                 />
               </div>
 
@@ -375,7 +378,7 @@ export default function TransactionModal({
                 <button
                   type="submit"
                   disabled={loading}
-                  className="w-full py-2 px-4 rounded-[3px] border border-accent bg-accent text-[#F4F6F3] hover:opacity-95 disabled:opacity-50 text-sm font-medium transition-opacity"
+                  className="w-full py-2.5 px-4 rounded-[3px] border border-accent bg-accent text-on-accent hover:opacity-90 disabled:opacity-50 text-sm font-medium transition-opacity"
                 >
                   {loading ? "Screening transaction..." : "Submit and screen"}
                 </button>

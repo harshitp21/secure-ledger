@@ -9,12 +9,17 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        paper: "var(--paper)",
-        "paper-2": "var(--paper-2)",
-        ink: "var(--ink)",
-        "ink-2": "var(--ink-2)",
+        nav: "var(--nav)",
+        bg: "var(--bg)",
+        surface: "var(--surface)",
+        "surface-2": "var(--surface-2)",
         line: "var(--line)",
+        text: "var(--text)",
+        "text-2": "var(--text-2)",
+        "text-3": "var(--text-3)",
         accent: "var(--accent)",
+        "on-accent": "var(--on-accent)",
+        ok: "var(--ok)",
         warn: "var(--warn)",
         danger: "var(--danger)",
       },

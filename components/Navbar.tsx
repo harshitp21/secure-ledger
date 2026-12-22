@@ -11,24 +11,24 @@ export default function Navbar() {
   const isAdmin = session?.user?.role === "admin";
 
   return (
-    <header className="border-b border-line bg-paper">
-      <div className="max-w-[1100px] mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+    <header className="bg-nav border-b border-line">
+      <div className="max-w-[1100px] mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-4">
         <div className="flex flex-wrap items-center gap-6">
           <Link
             href="/"
-            className="font-serif text-lg font-semibold tracking-tight text-ink hover:text-accent transition-colors"
+            className="font-serif font-medium text-xl tracking-tight text-text hover:text-accent transition-colors"
           >
             SecureLedger
           </Link>
 
           {session && (
-            <nav className="flex items-center gap-4 text-sm" aria-label="Primary">
+            <nav className="flex items-center gap-5 text-sm" aria-label="Primary">
               <Link
                 href="/dashboard"
                 className={`py-1 border-b-2 transition-colors ${
                   pathname === "/dashboard"
-                    ? "border-accent text-ink font-medium"
-                    : "border-transparent text-ink-2 hover:text-ink"
+                    ? "border-accent text-text font-medium"
+                    : "border-transparent text-text-2 hover:text-text"
                 }`}
               >
                 Ledger
@@ -39,8 +39,8 @@ export default function Navbar() {
                   href="/admin"
                   className={`py-1 border-b-2 transition-colors ${
                     pathname === "/admin"
-                      ? "border-accent text-ink font-medium"
-                      : "border-transparent text-ink-2 hover:text-ink"
+                      ? "border-accent text-text font-medium"
+                      : "border-transparent text-text-2 hover:text-text"
                   }`}
                 >
                   Admin queue
@@ -52,12 +52,14 @@ export default function Navbar() {
 
         <div className="flex items-center gap-3 text-xs">
           {status === "loading" ? (
-            <span className="text-ink-2 font-mono">Loading...</span>
+            <span className="text-text-3 font-mono">Loading...</span>
           ) : session ? (
             <>
-              <div className="flex items-center gap-2 text-ink-2">
-                <span className="font-medium text-ink">{session.user.name}</span>
-                <span className="font-mono uppercase text-[11px] tracking-wider text-ink-2">
+              <div className="flex items-center gap-2">
+                <span className="font-medium text-text">
+                  {session.user.name}
+                </span>
+                <span className="font-mono uppercase text-[11px] tracking-[0.06em] text-text-3">
                   [{isAdmin ? "Admin" : "User"}]
                 </span>
               </div>
@@ -65,25 +67,29 @@ export default function Navbar() {
               <button
                 type="button"
                 onClick={() => signOut({ callbackUrl: "/login" })}
-                className="px-3 py-1.5 rounded-[3px] border border-line bg-paper hover:bg-paper-2 text-ink font-medium transition-colors"
+                className="h-10 px-4 inline-flex items-center rounded-[4px] border border-line bg-transparent text-text hover:bg-surface-2 hover:border-text-3 font-medium transition-colors"
               >
                 Sign out
               </button>
             </>
           ) : (
             <div className="flex items-center gap-2">
-              <Link
-                href="/login"
-                className="px-3 py-1.5 rounded-[3px] border border-line bg-paper hover:bg-paper-2 text-ink font-medium transition-colors"
-              >
-                Sign in
-              </Link>
-              <Link
-                href="/signup"
-                className="px-3 py-1.5 rounded-[3px] border border-accent bg-accent text-[#F4F6F3] hover:opacity-95 font-medium transition-opacity"
-              >
-                Open account
-              </Link>
+              {pathname !== "/login" && (
+                <Link
+                  href="/login"
+                  className="h-10 px-4 inline-flex items-center rounded-[4px] border border-line bg-transparent text-text hover:bg-surface-2 hover:border-text-3 font-medium transition-colors"
+                >
+                  Sign in
+                </Link>
+              )}
+              {pathname !== "/signup" && (
+                <Link
+                  href="/signup"
+                  className="h-10 px-4 inline-flex items-center rounded-[4px] border border-accent bg-accent text-on-accent font-medium hover:opacity-90 transition-opacity"
+                >
+                  Open account
+                </Link>
+              )}
             </div>
           )}
         </div>

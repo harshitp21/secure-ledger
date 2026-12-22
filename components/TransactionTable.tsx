@@ -53,7 +53,7 @@ export default function TransactionTable({
   return (
     <div className="space-y-3">
       {/* Filters Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 border border-line bg-paper-2/50 p-3 rounded-[3px]">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 border border-line bg-surface p-3 rounded-[3px]">
         <input
           type="text"
           aria-label="Search transactions"
@@ -62,7 +62,7 @@ export default function TransactionTable({
           onChange={(e) =>
             setFilters((prev) => ({ ...prev, search: e.target.value }))
           }
-          className="w-full sm:w-64 border border-line bg-paper rounded-[3px] px-3 py-1.5 text-xs text-ink placeholder:text-ink-2/60 focus:outline-none focus:border-accent"
+          className="w-full sm:w-64 border border-line bg-surface-2 rounded-[3px] px-3 py-1.5 text-xs text-text placeholder:text-text-2/70 focus:outline-none"
         />
 
         <div className="flex flex-wrap items-center gap-2">
@@ -72,7 +72,7 @@ export default function TransactionTable({
             onChange={(e) =>
               setFilters((prev) => ({ ...prev, type: e.target.value }))
             }
-            className="border border-line bg-paper rounded-[3px] px-2.5 py-1.5 text-xs text-ink focus:outline-none focus:border-accent"
+            className="border border-line bg-surface-2 rounded-[3px] px-2.5 py-1.5 text-xs text-text focus:outline-none"
           >
             <option value="all">All types</option>
             <option value="debit">Debits</option>
@@ -85,7 +85,7 @@ export default function TransactionTable({
             onChange={(e) =>
               setFilters((prev) => ({ ...prev, category: e.target.value }))
             }
-            className="border border-line bg-paper rounded-[3px] px-2.5 py-1.5 text-xs text-ink focus:outline-none focus:border-accent"
+            className="border border-line bg-surface-2 rounded-[3px] px-2.5 py-1.5 text-xs text-text focus:outline-none"
           >
             <option value="all">All categories</option>
             <option value="food">Food</option>
@@ -105,22 +105,22 @@ export default function TransactionTable({
             onChange={(e) =>
               setFilters((prev) => ({ ...prev, status: e.target.value }))
             }
-            className="border border-line bg-paper rounded-[3px] px-2.5 py-1.5 text-xs text-ink focus:outline-none focus:border-accent"
+            className="border border-line bg-surface-2 rounded-[3px] px-2.5 py-1.5 text-xs text-text focus:outline-none"
           >
             <option value="all">All statuses</option>
-            <option value="completed">Completed</option>
-            <option value="pending">Pending</option>
+            <option value="completed">Settled</option>
+            <option value="pending">Held for review</option>
             <option value="rejected">Rejected</option>
           </select>
         </div>
       </div>
 
       {/* Ruled Statement Table */}
-      <div className="border border-line rounded-[3px] bg-paper overflow-hidden">
+      <div className="border border-line border-t-2 border-t-accent rounded-[4px] bg-surface overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
-              <tr className="border-b border-line bg-paper-2 text-[11px] uppercase tracking-[0.05em] text-ink-2 font-medium">
+              <tr className="border-b border-line bg-surface-2 text-[11px] uppercase tracking-[0.06em] text-text-2 font-medium">
                 <th className="py-2.5 px-4">Date</th>
                 <th className="py-2.5 px-4">Description</th>
                 <th className="py-2.5 px-4">Category</th>
@@ -130,84 +130,77 @@ export default function TransactionTable({
                 <th className="py-2.5 px-4 text-right">Details</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-line">
+            <tbody className="ledger-ruled-rows">
               {transactions.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="py-8 text-center text-ink-2">
+                  <td colSpan={7} className="py-8 text-center text-text-2">
                     No transactions match the selected filters.
                   </td>
                 </tr>
               ) : (
-                transactions.map((tx, idx) => {
+                transactions.map((tx) => {
                   const isDebit = tx.type === "debit";
 
                   return (
                     <tr
                       key={tx._id}
-                      className={`hover:bg-paper-2/70 transition-colors ${
-                        idx % 2 === 1 ? "bg-paper-2/35" : "bg-paper"
-                      }`}
+                      className="bg-surface hover:bg-surface-2 transition-colors"
                     >
-                      <td className="py-2.5 px-4 font-mono tabular-nums text-ink-2 whitespace-nowrap">
+                      <td className="py-3.5 px-4 font-mono tabular-nums text-text-2 whitespace-nowrap">
                         {formatDate(tx.timestamp)}
                       </td>
 
-                      <td className="py-2.5 px-4">
-                        <p className="font-medium text-ink">{tx.description}</p>
+                      <td className="py-3.5 px-4">
+                        <p className="font-medium text-text">{tx.description}</p>
                         {tx.recipient && (
-                          <p className="text-[11px] text-ink-2">
+                          <p className="text-[11px] text-text-2">
                             To: {tx.recipient}
                           </p>
                         )}
                       </td>
 
-                      <td className="py-2.5 px-4 capitalize text-ink-2 whitespace-nowrap">
+                      <td className="py-3.5 px-4 capitalize text-text-2 whitespace-nowrap">
                         {tx.category}
                       </td>
 
-                      <td className="py-2.5 px-4 text-right font-mono tabular-nums font-medium whitespace-nowrap">
-                        <span className={isDebit ? "text-danger" : "text-accent"}>
-                          {isDebit ? "-" : "+"}
-                          {formatCurrency(tx.amount)}
-                        </span>
+                      <td className="py-3.5 px-4 text-right font-mono tabular-nums font-medium text-text whitespace-nowrap">
+                        {isDebit ? "-" : "+"}
+                        {formatCurrency(tx.amount)}
                       </td>
 
-                      <td className="py-2.5 px-4 text-right font-mono tabular-nums whitespace-nowrap">
+                      <td className="py-3.5 px-4 text-right font-mono tabular-nums whitespace-nowrap">
                         <span
                           className={
                             tx.riskScore >= 50
-                              ? "text-danger font-semibold"
+                              ? "text-danger font-medium"
                               : tx.riskScore >= 25
-                              ? "text-warn font-medium"
-                              : "text-ink-2"
+                              ? "text-accent font-medium"
+                              : "text-text-2"
                           }
                         >
                           {tx.riskScore}
                         </span>
                       </td>
 
-                      <td className="py-2.5 px-4 whitespace-nowrap">
+                      <td className="py-3.5 px-4 whitespace-nowrap">
                         {tx.status === "completed" && (
-                          <span className="inline-flex items-center gap-1.5 text-ink">
-                            <span className="w-1.5 h-1.5 rounded-full bg-accent" />
-                            <span>Completed</span>
+                          <span className="inline-block px-2 py-0.5 rounded-[2px] border border-ok text-ok font-mono text-[10px] uppercase tracking-[0.06em]">
+                            SETTLED
                           </span>
                         )}
                         {tx.status === "pending" && (
-                          <span className="inline-flex items-center gap-1.5 text-warn font-medium">
-                            <span className="w-1.5 h-1.5 rounded-full bg-warn" />
-                            <span>Pending</span>
+                          <span className="inline-block px-2 py-0.5 rounded-[2px] border border-accent text-accent font-mono text-[10px] uppercase tracking-[0.06em]">
+                            HELD
                           </span>
                         )}
                         {tx.status === "rejected" && (
-                          <span className="inline-flex items-center gap-1.5 text-danger">
-                            <span className="w-1.5 h-1.5 rounded-full bg-danger" />
-                            <span>Rejected</span>
+                          <span className="inline-block px-2 py-0.5 rounded-[2px] border border-danger text-danger font-mono text-[10px] uppercase tracking-[0.06em]">
+                            REJECTED
                           </span>
                         )}
                       </td>
 
-                      <td className="py-2.5 px-4 text-right whitespace-nowrap">
+                      <td className="py-3.5 px-4 text-right whitespace-nowrap">
                         <button
                           type="button"
                           onClick={() => setSelectedTx(tx)}
@@ -226,7 +219,7 @@ export default function TransactionTable({
 
         {/* Pagination */}
         {pagination.totalPages > 1 && (
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-4 py-2.5 bg-paper-2/40 border-t border-line text-xs text-ink-2">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-4 py-2.5 bg-surface-2 border-t border-line text-xs text-text-2">
             <span className="font-mono tabular-nums">
               Page {pagination.page} of {pagination.totalPages} ({pagination.total} entries)
             </span>
@@ -235,7 +228,7 @@ export default function TransactionTable({
                 type="button"
                 disabled={pagination.page <= 1}
                 onClick={() => onPageChange(pagination.page - 1)}
-                className="px-2.5 py-1 rounded-[3px] border border-line bg-paper disabled:opacity-40 hover:bg-paper-2 text-ink transition-colors"
+                className="px-2.5 py-1 rounded-[3px] border border-line bg-surface disabled:opacity-40 hover:bg-bg text-text transition-colors"
               >
                 Previous
               </button>
@@ -243,7 +236,7 @@ export default function TransactionTable({
                 type="button"
                 disabled={pagination.page >= pagination.totalPages}
                 onClick={() => onPageChange(pagination.page + 1)}
-                className="px-2.5 py-1 rounded-[3px] border border-line bg-paper disabled:opacity-40 hover:bg-paper-2 text-ink transition-colors"
+                className="px-2.5 py-1 rounded-[3px] border border-line bg-surface disabled:opacity-40 hover:bg-bg text-text transition-colors"
               >
                 Next
               </button>
@@ -254,71 +247,98 @@ export default function TransactionTable({
 
       {/* Transaction Screening Detail Modal */}
       {selectedTx && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink/40">
-          <div className="w-full max-w-md bg-paper border border-line rounded-[3px] p-6 space-y-4">
-            <div className="flex items-center justify-between pb-3 border-b border-line">
-              <h3 className="font-serif text-base font-semibold text-ink">
-                Transaction screening details
-              </h3>
-              <button
-                type="button"
-                onClick={() => setSelectedTx(null)}
-                className="text-xs text-ink-2 hover:text-ink underline underline-offset-2"
-              >
-                Close
-              </button>
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-bg/80">
+          <div className="w-full max-w-md bg-surface border border-line border-t-2 border-t-accent rounded-[3px] p-5 sm:p-6 space-y-4">
+            <div className="space-y-2">
+              <div className="flex items-center justify-between">
+                <h3 className="font-serif font-medium text-base text-text">
+                  Transaction screening details
+                </h3>
+                <button
+                  type="button"
+                  onClick={() => setSelectedTx(null)}
+                  className="text-xs text-accent hover:underline underline-offset-2"
+                >
+                  Close
+                </button>
+              </div>
+              <div className="double-rule" />
             </div>
 
             <div className="space-y-2 text-xs">
               <div className="flex justify-between gap-4 py-1.5 border-b border-line">
-                <span className="text-ink-2">Description</span>
-                <span className="font-medium text-ink text-right">
+                <span className="uppercase tracking-[0.05em] text-[11px] text-text-3">
+                  Description
+                </span>
+                <span className="font-medium text-text text-right">
                   {selectedTx.description}
                 </span>
               </div>
               {selectedTx.recipient && (
                 <div className="flex justify-between gap-4 py-1.5 border-b border-line">
-                  <span className="text-ink-2">Recipient</span>
-                  <span className="text-ink text-right">
+                  <span className="uppercase tracking-[0.05em] text-[11px] text-text-3">
+                    Recipient
+                  </span>
+                  <span className="text-text text-right">
                     {selectedTx.recipient}
                   </span>
                 </div>
               )}
               <div className="flex justify-between gap-4 py-1.5 border-b border-line">
-                <span className="text-ink-2">Amount</span>
-                <span className="font-mono tabular-nums font-medium text-ink">
+                <span className="uppercase tracking-[0.05em] text-[11px] text-text-3">
+                  Amount
+                </span>
+                <span className="font-mono tabular-nums font-medium text-text">
                   {formatCurrency(selectedTx.amount)} ({selectedTx.type})
                 </span>
               </div>
               <div className="flex justify-between gap-4 py-1.5 border-b border-line">
-                <span className="text-ink-2">Risk score</span>
+                <span className="uppercase tracking-[0.05em] text-[11px] text-text-3">
+                  Risk score
+                </span>
                 <span
-                  className={`font-mono tabular-nums font-semibold ${
+                  className={`font-mono tabular-nums font-medium ${
                     selectedTx.riskScore >= 50
                       ? "text-danger"
                       : selectedTx.riskScore >= 25
-                      ? "text-warn"
-                      : "text-accent"
+                      ? "text-accent"
+                      : "text-ok"
                   }`}
                 >
                   {selectedTx.riskScore} / 100
                 </span>
               </div>
-              <div className="flex justify-between gap-4 py-1.5 border-b border-line">
-                <span className="text-ink-2">Status</span>
-                <span className="capitalize font-medium text-ink">
-                  {selectedTx.status}
+              <div className="flex justify-between items-center gap-4 py-1.5 border-b border-line">
+                <span className="uppercase tracking-[0.05em] text-[11px] text-text-3">
+                  Status
+                </span>
+                <span
+                  className={`px-2 py-0.5 rounded-[2px] border font-mono text-[10px] uppercase tracking-[0.06em] ${
+                    selectedTx.status === "completed"
+                      ? "border-ok text-ok"
+                      : selectedTx.status === "pending"
+                      ? "border-accent text-accent"
+                      : "border-danger text-danger"
+                  }`}
+                >
+                  {selectedTx.status === "completed"
+                    ? "SETTLED"
+                    : selectedTx.status === "pending"
+                    ? "HELD FOR REVIEW"
+                    : "REJECTED"}
                 </span>
               </div>
               <div className="flex justify-between gap-4 py-1.5 border-b border-line">
-                <span className="text-ink-2">Date</span>
-                <span className="font-mono tabular-nums text-ink-2">
+                <span className="uppercase tracking-[0.05em] text-[11px] text-text-3">
+                  Date
+                </span>
+                <span className="font-mono tabular-nums text-text-2">
                   {formatDate(selectedTx.timestamp)}
                 </span>
               </div>
 
               <div className="pt-2 space-y-1.5">
-                <span className="font-medium text-ink block">
+                <span className="uppercase tracking-[0.05em] text-[11px] font-medium text-text-3 block">
                   Triggered rules
                 </span>
                 {selectedTx.flagReasons && selectedTx.flagReasons.length > 0 ? (
@@ -326,14 +346,14 @@ export default function TransactionTable({
                     {selectedTx.flagReasons.map((reason, idx) => (
                       <li
                         key={idx}
-                        className="p-2.5 rounded-[3px] bg-paper-2/60 border border-line text-ink text-xs leading-relaxed"
+                        className="p-2.5 rounded-[2px] bg-surface-2 border border-line text-text text-xs leading-relaxed"
                       >
                         {reason}
                       </li>
                     ))}
                   </ul>
                 ) : (
-                  <p className="text-ink-2 text-xs">
+                  <p className="text-text-2 text-xs">
                     No fraud rules triggered on this entry.
                   </p>
                 )}
@@ -343,7 +363,7 @@ export default function TransactionTable({
             <button
               type="button"
               onClick={() => setSelectedTx(null)}
-              className="w-full py-2 rounded-[3px] border border-line bg-paper hover:bg-paper-2 text-xs font-medium text-ink transition-colors"
+              className="w-full py-2 rounded-[3px] border border-line bg-surface-2 hover:bg-bg text-xs font-medium text-text transition-colors"
             >
               Close
             </button>

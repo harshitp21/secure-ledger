@@ -3,20 +3,26 @@
 @tailwind utilities;
 
 :root {
-  --paper: #F4F6F3;
-  --paper-2: #E9EEE9;
-  --ink: #14201B;
-  --ink-2: #4D5B54;
-  --line: #CBD3CC;
-  --accent: #1F5F4A;
-  --warn: #A8641A;
-  --danger: #A32A2A;
+  color-scheme: dark;
+  --nav: #121212;
+  --bg: #161616;
+  --surface: #1E1E1E;
+  --surface-2: #242424;
+  --line: #333333;
+  --text: #F3F1EC;
+  --text-2: #A8A8A3;
+  --text-3: #7C7C76;
+  --accent: #C79B3B;
+  --on-accent: #161616;
+  --ok: #6B9474;
+  --warn: #C79B3B;
+  --danger: #B85C4A;
 }
 
 html,
 body {
-  background-color: var(--paper);
-  color: var(--ink);
+  background-color: var(--bg);
+  color: var(--text);
   font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
   min-height: 100vh;
 }
@@ -26,7 +32,18 @@ h2,
 h3,
 h4 {
   font-family: var(--font-serif), Georgia, serif;
-  color: var(--ink);
+  font-weight: 500;
+  color: var(--text);
+}
+
+::selection {
+  background-color: rgba(199, 155, 59, 0.24);
+  color: var(--text);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 .font-mono,
@@ -34,14 +51,23 @@ h4 {
   font-variant-numeric: tabular-nums;
 }
 
-/* Subtle ledger scrollbar */
+.double-rule {
+  height: 4px;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+.ledger-ruled-rows > tr + tr {
+  border-top: 1px solid var(--line);
+}
+
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
 
 ::-webkit-scrollbar-track {
-  background: var(--paper-2);
+  background: var(--bg);
 }
 
 ::-webkit-scrollbar-thumb {
@@ -50,5 +76,5 @@ h4 {
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--ink-2);
+  background: var(--text-3);
 }

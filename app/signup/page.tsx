@@ -61,25 +61,26 @@ export default function SignupPage() {
   };
 
   return (
-    <div className="max-w-[460px] space-y-6 py-4">
-      <div className="space-y-1">
-        <h1 className="font-serif text-2xl font-semibold text-ink">
-          Open an account
-        </h1>
-        <p className="text-sm text-ink-2">
-          New accounts start with a simulated{" "}
-          <span className="font-mono tabular-nums text-ink font-medium">
-            ₹50,000.00
-          </span>{" "}
-          balance.
-        </p>
-      </div>
+    <div className="max-w-[440px] space-y-6 py-2">
+      <div className="bg-surface border border-line border-t-2 border-t-accent rounded-[3px] p-6 space-y-5">
+        <div className="space-y-2">
+          <h1 className="font-serif font-medium text-2xl text-text">
+            Open an account
+          </h1>
+          <p className="text-xs text-text-2">
+            Provisioned with a simulated{" "}
+            <span className="font-mono tabular-nums text-accent">
+              ₹50,000.00
+            </span>{" "}
+            opening balance.
+          </p>
+          <div className="double-rule" />
+        </div>
 
-      <div className="border border-line rounded-[3px] bg-paper-2/40 p-6 space-y-5">
         {error && (
           <div
             role="alert"
-            className="border border-danger bg-paper px-3 py-2.5 rounded-[3px] text-xs text-danger"
+            className="border border-danger bg-surface-2 px-3 py-2.5 rounded-[3px] text-xs text-danger"
           >
             {error}
           </div>
@@ -89,7 +90,7 @@ export default function SignupPage() {
           <div>
             <label
               htmlFor="signup-name"
-              className="block text-xs font-medium text-ink mb-1.5"
+              className="block text-[11px] uppercase tracking-[0.06em] font-medium text-text-3 mb-2"
             >
               Full name
             </label>
@@ -100,14 +101,14 @@ export default function SignupPage() {
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="e.g. Vikram Malhotra"
-              className="w-full border border-line bg-paper rounded-[3px] px-3 py-2 text-sm text-ink placeholder:text-ink-2/60 focus:outline-none focus:border-accent"
+              className="w-full border border-line bg-surface-2 rounded-[3px] px-3 py-2 text-sm text-text placeholder:text-text-2/70 focus:outline-none"
             />
           </div>
 
           <div>
             <label
               htmlFor="signup-email"
-              className="block text-xs font-medium text-ink mb-1.5"
+              className="block text-[11px] uppercase tracking-[0.06em] font-medium text-text-3 mb-2"
             >
               Email address
             </label>
@@ -118,14 +119,14 @@ export default function SignupPage() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="vikram@example.com"
-              className="w-full border border-line bg-paper rounded-[3px] px-3 py-2 text-sm text-ink placeholder:text-ink-2/60 focus:outline-none focus:border-accent"
+              className="w-full border border-line bg-surface-2 rounded-[3px] px-3 py-2 text-sm text-text placeholder:text-text-2/70 focus:outline-none"
             />
           </div>
 
           <div>
             <label
               htmlFor="signup-password"
-              className="block text-xs font-medium text-ink mb-1.5"
+              className="block text-[11px] uppercase tracking-[0.06em] font-medium text-text-3 mb-2"
             >
               Password
             </label>
@@ -137,12 +138,15 @@ export default function SignupPage() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="At least 6 characters"
-              className="w-full border border-line bg-paper rounded-[3px] px-3 py-2 text-sm text-ink placeholder:text-ink-2/60 focus:outline-none focus:border-accent"
+              className="w-full border border-line bg-surface-2 rounded-[3px] px-3 py-2 text-sm text-text placeholder:text-text-2/70 focus:outline-none"
             />
+            <p className="text-[11px] text-text-3 mt-1">
+              Minimum 6 characters; hashed with bcrypt before storage.
+            </p>
           </div>
 
           <div>
-            <span className="block text-xs font-medium text-ink mb-1.5">
+            <span className="block text-[11px] uppercase tracking-[0.06em] font-medium text-text-3 mb-2">
               Account type
             </span>
             <div className="grid grid-cols-2 gap-2">
@@ -151,8 +155,8 @@ export default function SignupPage() {
                 onClick={() => setAccountType("savings")}
                 className={`py-2 px-3 rounded-[3px] border text-xs font-medium transition-colors ${
                   accountType === "savings"
-                    ? "border-accent bg-paper-2 text-ink"
-                    : "border-line bg-paper text-ink-2 hover:text-ink"
+                    ? "border-accent bg-surface-2 text-text"
+                    : "border-line bg-bg text-text-2 hover:text-text"
                 }`}
               >
                 Savings account
@@ -162,8 +166,8 @@ export default function SignupPage() {
                 onClick={() => setAccountType("current")}
                 className={`py-2 px-3 rounded-[3px] border text-xs font-medium transition-colors ${
                   accountType === "current"
-                    ? "border-accent bg-paper-2 text-ink"
-                    : "border-line bg-paper text-ink-2 hover:text-ink"
+                    ? "border-accent bg-surface-2 text-text"
+                    : "border-line bg-bg text-text-2 hover:text-text"
                 }`}
               >
                 Current account
@@ -174,22 +178,22 @@ export default function SignupPage() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full py-2 px-4 rounded-[3px] border border-accent bg-accent text-[#F4F6F3] text-sm font-medium hover:opacity-95 disabled:opacity-50 transition-opacity"
+            className="w-full py-2.5 px-4 rounded-[3px] border border-accent bg-accent text-on-accent text-sm font-medium hover:opacity-90 disabled:opacity-50 transition-opacity"
           >
             {loading ? "Creating account..." : "Create account"}
           </button>
         </form>
-      </div>
 
-      <p className="text-xs text-ink-2">
-        Already registered?{" "}
-        <Link
-          href="/login"
-          className="text-accent font-medium underline underline-offset-4"
-        >
-          Sign in
-        </Link>
-      </p>
+        <p className="text-xs text-text-2 pt-1">
+          Already registered?{" "}
+          <Link
+            href="/login"
+            className="text-accent font-medium underline underline-offset-4"
+          >
+            Sign in
+          </Link>
+        </p>
+      </div>
     </div>
   );
 }
